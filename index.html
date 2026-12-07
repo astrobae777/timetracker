@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Time Tracker Widget</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Transparent outer background so the widget blends cleanly into Notion */
+        html, body {
+            background: transparent !important;
+            background-color: transparent !important;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :root {
+            --card-bg: #FAF6F7;
+            --header-bg: linear-gradient(135deg, #BA7B8E 0%, #9E6274 100%);
+            --accent-main: #A86B7D;
+            --accent-soft: #F2E6EA;
+            --border-glow: #DFC7CF;
+            --shadow-primary: rgba(120, 72, 86, 0.1);
+            --text-main: #2E2427;
+            --text-muted: #705860;
+            --text-accent: #8F5566;
+            --capsule-bg: #FFFFFF;
+        }
+
+        [data-theme="rose"] {
+            --card-bg: #FAF6F5;
+            --header-bg: linear-gradient(135deg, #A37575 0%, #875C5C 100%);
+            --accent-main: #946666;
+            --accent-soft: #F0E5E3;
+            --border-glow: #D9C4C1;
+            --shadow-primary: rgba(110, 72, 72, 0.1);
+            --text-main: #2D2324;
+            --text-muted: #6E585A;
+            --text-accent: #7D5252;
+            --capsule-bg: #FFFFFF;
+        }
+
+        [data-theme="vanilla"] {
+            --card-bg: #FAF8F2;
+            --header-bg: linear-gradient(135deg, #967B50 0%, #7A623C 100%);
+            --accent-main: #876D45;
+            --accent-soft: #EFE9DC;
+            --border-glow: #D6CBB6;
+            --shadow-primary: rgba(105, 84, 50, 0.1);
+            --text-main: #2B251D;
+            --text-muted: #695D4B;
+            --text-accent: #705834;
+            --capsule-bg: #FFFFFF;
+        }
+
+        [data-theme="sage"] {
+            --card-bg: #F4F8F4;
+            --header-bg: linear-gradient(135deg, #678566 0%, #506B4F 100%);
+            --accent-main: #5C785B;
+            --accent-soft: #E3ECE2;
+            --border-glow: #C2D1C1;
+            --shadow-primary: rgba(72, 98, 71, 0.1);
+            --text-main: #1F281E;
+            --text-muted: #516350;
+            --text-accent: #476146;
+            --capsule-bg: #FFFFFF;
+        }
+
+        [data-theme="lavender"] {
+            --card-bg: #F7F5FC;
+            --header-bg: linear-gradient(135deg, #7E6EA8 0%, #65558C 100%);
+            --accent-main: #72629C;
+            --accent-soft: #E9E4F5;
+            --border-glow: #CCC4E3;
+            --shadow-primary: rgba(88, 74, 125, 0.1);
+            --text-main: #241F33;
+            --text-muted: #5A5173;
+            --text-accent: #5C4D85;
+            --capsule-bg: #FFFFFF;
+        }
+
+        [data-theme="peach"] {
+            --card-bg: #FCF7F4;
+            --header-bg: linear-gradient(135deg, #B57B69 0%, #966050 100%);
+            --accent-main: #A66E5D;
+            --accent-soft: #F4E7E2;
+            --border-glow: #DEC7BE;
+            --shadow-primary: rgba(122, 78, 64, 0.1);
+            --text-main: #2D221F;
+            --text-muted: #6E564F;
+            --text-accent: #8C5848;
+            --capsule-bg: #FFFFFF;
+        }
+
+        [data-theme="sky"] {
+            --card-bg: #F4F8FB;
+            --header-bg: linear-gradient(135deg, #6286A3 0%, #4B6C87 100%);
+            --accent-main: #567996;
+            --accent-soft: #E2ECF5;
+            --border-glow: #C1D3E3;
+            --shadow-primary: rgba(68, 96, 120, 0.1);
+            --text-main: #1E2832;
+            --text-muted: #4E6173;
+            --text-accent: #42627D;
+            --capsule-bg: #FFFFFF;
+        }
+
+        [data-theme="berry"] {
+            --card-bg: #FAF5F8;
+            --header-bg: linear-gradient(135deg, #96667E 0%, #7A4E64 100%);
+            --accent-main: #875970;
+            --accent-soft: #EFE3EA;
+            --border-glow: #D6C1CC;
+            --shadow-primary: rgba(108, 68, 88, 0.1);
+            --text-main: #2A1E24;
+            --text-muted: #69505C;
+            --text-accent: #73475D;
+            --capsule-bg: #FFFFFF;
+        }
+
+        [data-theme="matcha"] {
+            --card-bg: #F6F9F2;
+            --header-bg: linear-gradient(135deg, #748759 0%, #5B6D43 100%);
+            --accent-main: #687A4E;
+            --accent-soft: #E8EDE0;
+            --border-glow: #C8D1BC;
+            --shadow-primary: rgba(84, 98, 64, 0.1);
+            --text-main: #212819;
+            --text-muted: #576347;
+            --text-accent: #52633B;
+            --capsule-bg: #FFFFFF;
+        }
+
+        body {
+            color: var(--text-main);
+        }
+
+        .serif-title {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .tracker-card {
+            background-color: var(--card-bg);
+            border: 1.5px solid var(--border-glow);
+            box-shadow: 0 16px 36px -12px var(--shadow-primary);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .colored-header-banner {
+            background: var(--header-bg);
+            box-shadow: 0 8px 20px -6px var(--shadow-primary);
+            transition: background 0.3s ease;
+        }
+
+        .summary-panel {
+            background-color: var(--accent-soft);
+            border: 1px solid var(--border-glow);
+            transition: all 0.25s ease;
+        }
+
+        .timer-row {
+            background-color: var(--capsule-bg);
+            border: 1px solid var(--border-glow);
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .timer-row:hover {
+            border-color: var(--accent-main);
+        }
+
+        .timer-row.is-running {
+            border: 1.5px solid var(--accent-main);
+            box-shadow: 0 8px 20px -8px var(--shadow-primary);
+        }
+
+        .timer-row.is-completed .task-name {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .tabular-clock {
+            font-variant-numeric: tabular-nums;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.55; }
+        }
+
+        .live-dot {
+            animation: pulseDot 1.1s ease-in-out infinite;
+        }
+
+        @keyframes urgentBlink {
+            0%, 100% { background-color: #DC2626; color: #FFFFFF; }
+            50% { background-color: #EF4444; color: #FFFFFF; box-shadow: 0 0 8px rgba(239, 68, 68, 0.65); }
+        }
+
+        .tag-urgent {
+            animation: urgentBlink 1.35s ease-in-out infinite;
+            border: 1px solid #FCA5A5;
+        }
+
+        .tag-focus {
+            background-color: #EDE9FE;
+            color: #5B21B6;
+            border: 1px solid #C4B5FD;
+        }
+
+        .tag-quick {
+            background-color: #DCFCE7;
+            color: #166534;
+            border: 1px solid #86EFAC;
+        }
+
+        .tag-normal {
+            background-color: var(--accent-soft);
+            color: var(--text-accent);
+            border: 1px solid var(--border-glow);
+        }
+
+        @keyframes confettiBurst {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx, 0px), var(--ty, -75px)) rotate(var(--rot, 300deg)) scale(0.45);
+            }
+        }
+
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            animation: confettiBurst 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .theme-btn {
+            border: 1px solid #E5E7EB;
+            color: #2D2325;
+            font-weight: 600;
+        }
+
+        .theme-btn:hover {
+            background-color: #FFFFFF;
+        }
+
+        .text-accent-color {
+            color: var(--text-accent);
+        }
+
+        .text-muted-color {
+            color: var(--text-muted);
+        }
+
+        .folded-pill {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            color: var(--text-muted);
+            box-shadow: 0 6px 18px -6px var(--shadow-primary);
+            transition: all 0.2s ease;
+        }
+
+        .folded-pill:hover {
+            border-color: var(--accent-main);
+            color: var(--text-main);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-3">
+
+    <!-- ALMOST HIDDEN FOLDED TAB (Default so it stays tucked away until unfolded) -->
+    <div id="folded-tracker-bar" class="w-full max-w-md flex justify-end">
+        <button type="button" onclick="toggleUnfoldWidget(true)" class="folded-pill px-3 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer" title="Unfold Time Tracker">
+            <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent-main);"></span>
+            <span>Time Tracker</span>
+            <span id="folded-clock-badge" class="tabular-clock text-[10px] font-bold text-accent-color">00:00</span>
+            <span class="text-[10px] opacity-75">▾</span>
+        </button>
+    </div>
+
+    <!-- MAIN TIME TRACKER CONTAINER -->
+    <div id="tracker-card" class="hidden w-full max-w-md tracker-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+
+        <!-- FULL-COLOURED HEADER BANNER -->
+        <div class="colored-header-banner rounded-2xl px-4 py-3.5 mb-4 flex items-center justify-between text-white">
+            <div>
+                <span id="tracker-date-label" class="text-[10px] font-semibold tracking-[0.2em] uppercase text-white/80 block mb-0.5">
+                    MONDAY • DEC 7
+                </span>
+                <h2 class="serif-title text-2xl sm:text-[28px] font-semibold tracking-tight leading-none text-white">
+                    Time <span class="italic font-normal text-white/95">Tracker</span>
+                </h2>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleUnfoldWidget(false)" class="text-[10px] font-semibold uppercase tracking-wider text-white/85 hover:text-white transition-colors px-1.5 py-1" title="Fold away almost hidden">
+                    Fold ▴
+                </button>
+                <button onclick="resetAllTimers()" class="text-[10px] font-semibold uppercase tracking-wider text-white/85 hover:text-white transition-colors px-1.5 py-1" title="Reset elapsed times to 00:00">
+                    Reset
+                </button>
+                <button onclick="toggleThemeMenu()" aria-label="Toggle Theme Menu" class="p-1.5 rounded-full bg-white/15 hover:bg-white/30 transition-colors text-white">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- THEME SELECTION MENU -->
+        <div id="theme-menu" class="hidden mb-4 p-2.5 bg-white/85 rounded-2xl border border-[var(--border-glow)] flex flex-wrap gap-1.5">
+            <button onclick="changeTheme('strawberry')" class="theme-btn flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] bg-white">
+                <span class="w-2 h-2 rounded-full bg-[#E63E76]"></span>
+                <span>Strawberry</span>
+            </button>
+            <button onclick="changeTheme('rose')" class="theme-btn flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] bg-white">
+                <span class="w-2 h-2 rounded-full bg-[#C85050]"></span>
+                <span>Rose</span>
+            </button>
+            <button onclick="changeTheme('vanilla')" class="theme-btn flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] bg-white">
+                <span class="w-2 h-2 rounded-full bg-[#B07926]"></span>
+                <span>Vanilla</span>
+            </button>
+            <button onclick="changeTheme('sage')" class="theme-btn flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] bg-white">
+                <span class="w-2 h-2 rounded-full bg-[#437A40]"></span>
+                <span>Sage</span>
+            </button>
+            <button onclick="changeTheme('lavender')" class="theme-btn flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] bg-white">
+                <span class="w-2 h-2 rounded-full bg-[#7C52D4]"></span>
+                <span>Lavender</span>
+            </button>
+            <button onclick="changeTheme('peach')" class="theme-btn flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] bg-white">
+                <span class="w-2 h-2 rounded-full bg-[#E0633E]"></span>
+                <span>Peach</span>
+            </button>
+            <button onclick="changeTheme('sky')" class="theme-btn flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] bg-white">
+                <span class="w-2 h-2 rounded-full bg-[#3982BD]"></span>
+                <span>Powder Blue</span>
+            </button>
+            <button onclick="changeTheme('berry')" class="theme-btn flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] bg-white">
+                <span class="w-2 h-2 rounded-full bg-[#AD407A]"></span>
+                <span>Berry Plum</span>
+            </button>
+            <button onclick="changeTheme('matcha')" class="theme-btn flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] bg-white">
+                <span class="w-2 h-2 rounded-full bg-[#678C35]"></span>
+                <span>Matcha</span>
+            </button>
+        </div>
+
+        <!-- TOTAL TRACKED TIME SUMMARY BAR -->
+        <div class="summary-panel rounded-2xl px-4 py-2.5 mb-3.5 flex items-center justify-between">
+            <div>
+                <span class="text-[9px] font-bold uppercase tracking-widest text-muted-color block">
+                    Total Time Logged
+                </span>
+                <span id="active-session-label" class="text-[11px] font-semibold text-accent-color">
+                    Ready to start a timer
+                </span>
+            </div>
+            <div id="total-tracked-clock" class="tabular-clock text-base font-extrabold text-accent-color">
+                00:00
+            </div>
+        </div>
+
+        <!-- TASK TIMERS LIST -->
+        <div id="timers-container" class="flex flex-col gap-2 mb-3.5">
+            <!-- Dynamically rendered task timer rows -->
+        </div>
+
+        <!-- ADD NEW TASK TO TRACK AT BOTTOM -->
+        <div class="pt-3 border-t border-[var(--border-glow)] flex items-center gap-1.5">
+            <select id="new-timer-mode" aria-label="Task Mode" class="px-2.5 py-2 rounded-2xl border border-[var(--border-glow)] bg-white text-[11px] font-semibold text-accent-color focus:outline-none">
+                <option value="FOCUS">🎯 Focus</option>
+                <option value="QUICK">⚡ Quick</option>
+                <option value="URGENT">🚨 Urgent</option>
+                <option value="NORMAL">Task</option>
+            </select>
+            <input type="text" id="new-timer-input" onkeydown="if(event.key==='Enter') addTrackedTask()" placeholder="Task to time..." class="flex-1 min-w-0 px-3.5 py-2 rounded-2xl border border-[var(--border-glow)] bg-white text-xs font-medium placeholder:text-muted-color/70 focus:outline-none">
+            <button onclick="addTrackedTask()" class="px-3.5 py-2 rounded-2xl text-xs font-bold text-white transition-transform active:scale-95 shrink-0" style="background-color: var(--accent-main);">
+                + Add
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Web Audio Sound Effects
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playChime() {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.28);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.28);
+            } catch (e) {}
+        }
+
+        function playClick() {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(175, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(45, audioCtx.currentTime + 0.035);
+                gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.035);
+            } catch (e) {}
+        }
+
+        function playCelebrationFanfare() {
+            try {
+                initAudio();
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((freq, idx) => {
+                    const startAt = audioCtx.currentTime + idx * 0.08;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, startAt);
+                    gain.gain.setValueAtTime(0.08, startAt);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.34);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startAt);
+                    osc.stop(startAt + 0.34);
+                });
+            } catch (e) {}
+        }
+
+        // Starter Tasks with Tracked Seconds (elapsed) & Running State
+        let trackedTasks = [
+            { id: 'tt1', title: 'Design & write project notes', mode: 'FOCUS', elapsed: 740, running: false, completed: false },
+            { id: 'tt2', title: 'Inbox triage & quick replies', mode: 'QUICK', elapsed: 215, running: false, completed: false },
+            { id: 'tt3', title: 'Submit client deliverable', mode: 'URGENT', elapsed: 0, running: false, completed: false }
+        ];
+
+        let activeInterval = null;
+        let lastTickTimestamp = null;
+        let isUnfolded = false;
+
+        function toggleUnfoldWidget(unfoldState) {
+            playClick();
+            isUnfolded = typeof unfoldState === 'boolean' ? unfoldState : !isUnfolded;
+            const foldedBar = document.getElementById('folded-tracker-bar');
+            const cardEl = document.getElementById('tracker-card');
+
+            if (isUnfolded) {
+                foldedBar.classList.add('hidden');
+                cardEl.classList.remove('hidden');
+            } else {
+                cardEl.classList.add('hidden');
+                foldedBar.classList.remove('hidden');
+                document.getElementById('theme-menu').classList.add('hidden');
+            }
+            saveState();
+        }
+
+        function setHeaderDate() {
+            const now = new Date();
+            const weekday = now.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
+            const monthDay = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
+            document.getElementById('tracker-date-label').innerText = `${weekday} • ${monthDay}`;
+        }
+
+        function formatSeconds(totalSec) {
+            const safe = Math.max(0, Math.floor(totalSec));
+            const hrs = Math.floor(safe / 3600);
+            const mins = Math.floor((safe % 3600) / 60);
+            const secs = safe % 60;
+
+            if (hrs > 0) {
+                return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function getModeBadge(mode) {
+            if (mode === 'URGENT') return { cls: 'tag-urgent', label: '🚨 Urgent' };
+            if (mode === 'QUICK') return { cls: 'tag-quick', label: '⚡ Quick' };
+            if (mode === 'NORMAL') return { cls: 'tag-normal', label: 'Task' };
+            return { cls: 'tag-focus', label: '🎯 Focus' };
+        }
+
+        function launchConfetti(anchorEl, intensity = 1) {
+            const colors = ['#FF2E7E', '#FFD60A', '#00E676', '#2979FF', '#D500F9', '#FF6D00'];
+            let originX = window.innerWidth / 2;
+            let originY = window.innerHeight / 2;
+
+            if (anchorEl) {
+                const rect = anchorEl.getBoundingClientRect();
+                originX = rect.left + rect.width / 2;
+                originY = rect.top + rect.height / 2;
+            }
+
+            const count = Math.round(34 * intensity);
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('span');
+                piece.className = 'confetti-piece';
+
+                const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
+                const distance = (55 + Math.random() * 95) * (0.85 + intensity * 0.2);
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance - 28;
+                const rot = (Math.random() * 640 - 320) + 'deg';
+                const size = 6 + Math.random() * 5;
+
+                piece.style.left = `${originX}px`;
+                piece.style.top = `${originY}px`;
+                piece.style.width = `${size}px`;
+                piece.style.height = `${Math.max(5, size * 0.65)}px`;
+                piece.style.borderRadius = i % 3 === 0 ? '9999px' : '3px';
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+                piece.style.setProperty('--tx', `${tx}px`);
+                piece.style.setProperty('--ty', `${ty}px`);
+                piece.style.setProperty('--rot', rot);
+
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 1100);
+            }
+        }
+
+        function updateTotalsDisplay() {
+            const totalSec = trackedTasks.reduce((sum, t) => sum + (Number(t.elapsed) || 0), 0);
+            const formattedTotal = formatSeconds(totalSec);
+            document.getElementById('total-tracked-clock').innerText = formattedTotal;
+            const foldedBadge = document.getElementById('folded-clock-badge');
+            if (foldedBadge) foldedBadge.innerText = formattedTotal;
+
+            const runningTask = trackedTasks.find(t => t.running);
+            const labelEl = document.getElementById('active-session-label');
+            if (runningTask) {
+                labelEl.innerHTML = `<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full live-dot inline-block" style="background-color: var(--accent-main);"></span>Timing: ${runningTask.title}</span>`;
+            } else {
+                labelEl.innerText = trackedTasks.length > 0 ? 'Press play on any task to start' : 'Add a task below to start';
+            }
+        }
+
+        function updateClockTextsOnly() {
+            trackedTasks.forEach(task => {
+                const el = document.getElementById(`clock-${task.id}`);
+                if (el) el.innerText = formatSeconds(task.elapsed);
+            });
+            updateTotalsDisplay();
+        }
+
+        function startTickerInterval() {
+            if (activeInterval) clearInterval(activeInterval);
+            lastTickTimestamp = Date.now();
+            activeInterval = setInterval(() => {
+                const now = Date.now();
+                const deltaSec = Math.max(1, Math.floor((now - lastTickTimestamp) / 1000));
+                if (deltaSec >= 1) {
+                    lastTickTimestamp += deltaSec * 1000;
+                    let anyRunning = false;
+                    trackedTasks.forEach(task => {
+                        if (task.running) {
+                            task.elapsed = (Number(task.elapsed) || 0) + deltaSec;
+                            anyRunning = true;
+                        }
+                    });
+                    if (anyRunning) {
+                        updateClockTextsOnly();
+                        saveState();
+                    }
+                }
+            }, 500);
+        }
+
+        function renderTimers() {
+            const container = document.getElementById('timers-container');
+            container.innerHTML = '';
+
+            if (trackedTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="p-5 text-center rounded-2xl border border-dashed border-[var(--border-glow)] bg-white/70 text-xs text-muted-color">
+                        No tracked tasks yet ✨ Add one below and hit ▶ to start timing.
+                    </div>
+                `;
+                updateTotalsDisplay();
+                return;
+            }
+
+            trackedTasks.forEach(task => {
+                const badge = getModeBadge(task.mode);
+                const row = document.createElement('div');
+                row.className = `timer-row rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 ${task.running ? 'is-running' : ''} ${task.completed ? 'is-completed' : ''}`;
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <button type="button" onclick="toggleTaskCompleted(event, '${task.id}')" class="w-5 h-5 rounded-full border flex items-center justify-center text-[10px] font-bold shrink-0 transition-all ${
+                            task.completed
+                                ? 'text-white border-transparent'
+                                : 'border-[var(--border-glow)] bg-white text-transparent hover:border-[var(--accent-main)]'
+                        }" style="${task.completed ? 'background-color: var(--accent-main);' : ''}" title="Mark task complete">
+                            ✓
+                        </button>
+                        <div class="min-w-0 flex-1">
+                            <span class="task-name text-xs sm:text-[13px] font-semibold block truncate" style="color: var(--text-main);">
+                                ${task.title}
+                            </span>
+                            <button type="button" onclick="cycleTaskMode(event, '${task.id}')" class="mt-0.5 inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${badge.cls}" title="Click to switch mode">
+                                ${badge.label}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span id="clock-${task.id}" class="tabular-clock text-xs font-extrabold px-2 py-1 rounded-lg bg-[var(--accent-soft)] text-accent-color">
+                            ${formatSeconds(task.elapsed)}
+                        </span>
+                        <button type="button" onclick="toggleTimerRunning(event, '${task.id}')" class="w-7 h-7 rounded-xl text-[11px] font-bold flex items-center justify-center transition-transform active:scale-95 ${
+                            task.running
+                                ? 'text-white'
+                                : 'bg-white text-accent-color border border-[var(--border-glow)] hover:border-[var(--accent-main)]'
+                        }" style="${task.running ? 'background-color: var(--accent-main);' : ''}" title="${task.running ? 'Pause timer' : 'Start timer'}">
+                            ${task.running ? '⏸' : '▶'}
+                        </button>
+                        <button type="button" onclick="removeTrackedTask(event, '${task.id}')" class="p-1 text-muted-color/45 hover:text-red-500 transition-colors" title="Remove task">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(row);
+            });
+
+            updateTotalsDisplay();
+        }
+
+        function addTrackedTask() {
+            const input = document.getElementById('new-timer-input');
+            const modeSelect = document.getElementById('new-timer-mode');
+            const title = input.value.trim();
+            if (!title) return;
+
+            playChime();
+            const chosenMode = modeSelect.value || 'FOCUS';
+            trackedTasks.push({
+                id: 'tt_' + Date.now(),
+                title,
+                mode: chosenMode,
+                elapsed: 0,
+                running: false,
+                completed: false
+            });
+
+            input.value = '';
+            renderTimers();
+            saveState();
+        }
+
+        function toggleTimerRunning(e, id) {
+            e.stopPropagation();
+            const target = trackedTasks.find(t => t.id === id);
+            if (!target) return;
+
+            const willStart = !target.running;
+            // Pause any other running timer so you stay focused on one task at a time
+            trackedTasks.forEach(t => {
+                t.running = false;
+            });
+
+            if (willStart) {
+                target.running = true;
+                target.completed = false;
+                lastTickTimestamp = Date.now();
+                playChime();
+            } else {
+                playClick();
+            }
+
+            renderTimers();
+            saveState();
+        }
+
+        function toggleTaskCompleted(e, id) {
+            e.stopPropagation();
+            const target = trackedTasks.find(t => t.id === id);
+            if (!target) return;
+
+            target.completed = !target.completed;
+            if (target.completed) {
+                target.running = false;
+                playCelebrationFanfare();
+                launchConfetti(e.currentTarget, 0.95);
+            } else {
+                playClick();
+            }
+
+            renderTimers();
+            saveState();
+        }
+
+        function cycleTaskMode(e, id) {
+            e.stopPropagation();
+            playClick();
+            const target = trackedTasks.find(t => t.id === id);
+            if (!target) return;
+
+            const order = ['FOCUS', 'QUICK', 'URGENT', 'NORMAL'];
+            const nextIdx = (order.indexOf(target.mode) + 1) % order.length;
+            target.mode = order[nextIdx];
+            renderTimers();
+            saveState();
+        }
+
+        function removeTrackedTask(e, id) {
+            e.stopPropagation();
+            playClick();
+            trackedTasks = trackedTasks.filter(t => t.id !== id);
+            renderTimers();
+            saveState();
+        }
+
+        function resetAllTimers() {
+            playClick();
+            trackedTasks.forEach(t => {
+                t.elapsed = 0;
+                t.running = false;
+            });
+            renderTimers();
+            saveState();
+        }
+
+        // Theme Menu
+        function toggleThemeMenu() {
+            playClick();
+            document.getElementById('theme-menu').classList.toggle('hidden');
+        }
+
+        function changeTheme(themeName) {
+            playChime();
+            const root = document.documentElement;
+            if (themeName === 'strawberry') {
+                root.removeAttribute('data-theme');
+            } else {
+                root.setAttribute('data-theme', themeName);
+            }
+            try {
+                localStorage.setItem('boss_time_tracker_theme', themeName);
+            } catch (e) {}
+            document.getElementById('theme-menu').classList.add('hidden');
+        }
+
+        // Persistence
+        function saveState() {
+            try {
+                localStorage.setItem('boss_time_tracker_v1', JSON.stringify({
+                    tasks: trackedTasks,
+                    isUnfolded
+                }));
+            } catch (e) {}
+        }
+
+        function loadState() {
+            try {
+                const savedTheme = localStorage.getItem('boss_time_tracker_theme');
+                if (savedTheme) changeTheme(savedTheme);
+
+                const raw = localStorage.getItem('boss_time_tracker_v1');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        trackedTasks = parsed.map(t => ({ ...t, running: false }));
+                    } else if (parsed && typeof parsed === 'object') {
+                        if (Array.isArray(parsed.tasks)) {
+                            trackedTasks = parsed.tasks.map(t => ({ ...t, running: false }));
+                        }
+                        if (typeof parsed.isUnfolded === 'boolean') {
+                            isUnfolded = parsed.isUnfolded;
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            const foldedBar = document.getElementById('folded-tracker-bar');
+            const cardEl = document.getElementById('tracker-card');
+            if (isUnfolded) {
+                foldedBar.classList.add('hidden');
+                cardEl.classList.remove('hidden');
+            } else {
+                cardEl.classList.add('hidden');
+                foldedBar.classList.remove('hidden');
+            }
+        }
+
+        window.onload = function() {
+            setHeaderDate();
+            loadState();
+            renderTimers();
+            startTickerInterval();
+        };
+    </script>
+</body>
+</html>
